@@ -1,6 +1,7 @@
 
 import "./globals.css";
 import Providers from "@/components/Providers"; 
+import { Toaster } from "react-hot-toast";
 
 
 export default function RootLayout({ children }: {children: React.ReactNode}) {
@@ -8,7 +9,8 @@ export default function RootLayout({ children }: {children: React.ReactNode}) {
     <html>
       <body>
         <Providers>
-           {children}
+          {children}
+          <Toaster position="top-right"/>
         </Providers>
       </body>
     </html>
