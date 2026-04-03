@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
+import { signIn } from "next-auth/react";
 
 interface AuthModalProps {
     isOpen: boolean;
@@ -27,11 +29,40 @@ export default function AuthModal({ isOpen, onClose, type, onToggle }: AuthModal
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-    const handlerSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    alert(`Данные получены!\nEmail: ${email}\nPassword: ${password}`);
-    console.log('Data:', { email, password });
-};
+    async function handlerSubmit (e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+
+        if (type === 'login') {
+            const res = await signIn("credentials", {
+                email,
+                password,
+                redirect: false,
+            });
+
+            if (res?.error) return toast.error("Invalid email or password!");
+
+            toast.success("Welcome back!");
+            onClose();
+        } else {
+            try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                onClose();
+                toast.success("Account created! You can now sign in.")
+            } else {
+                toast.error(data.error || "Registration failed");
+            }
+        } catch (e) {
+            toast.error("Connection error. Try again later.")
+        }}
+    };
 
 
     if (!isOpen) return null;
